@@ -1,45 +1,79 @@
 import React from "react";
+import isNewItem from "../utils/isNewItem";
+import { Heart } from "lucide-react";
 
 const ToolCard = ({
   name,
   description,
   link,
+  image,
   youtube,
   references = [],
   docs,
-  image,
   onClick,
   selected,
+  dateAdded,
+  isFavourite, // ✅ added
+  onToggleFavourite, // ✅ added
 }) => (
   <div
-    onClick={onClick}
-    className={`group cursor-pointer relative border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-md transition-all bg-white dark:bg-[#0f172a] flex flex-col gap-5 hover:shadow-xl hover:-translate-y-1 duration-300 ${
-      selected ? "ring-2 ring-black dark:ring-white" : ""
+    className={`relative border-2 rounded-2xl p-6 shadow-lg transition-all duration-300 bg-white dark:bg-slate-800 flex flex-col items-start group cursor-pointer card-hover ${
+      selected
+        ? "ring-2 ring-blue-500 dark:ring-blue-400 shadow-xl"
+        : "hover:shadow-xl hover:bg-gray-50 dark:hover:bg-slate-700 border-gray-200 dark:border-slate-700"
     }`}
+    onClick={onClick}
   >
-    {/* Title, Image, and Description */}
-    <div className="flex items-start gap-4 w-full mb-3">
+    {/*Favourite Button (Lucide) */}
+    <button
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggleFavourite();
+      }}
+      className="absolute top-4 right-4"
+      title={isFavourite ? "Remove from favourites" : "Add to favourites"}
+    >
+      <Heart
+        className={`w-6 h-6 transition-colors duration-300 ${
+          isFavourite ? "fill-red-500 text-red-500" : "text-gray-500"
+        }`}
+      />
+    </button>
+
+    {isNewItem(dateAdded) && (
+      <span className="absolute top-4 left-4 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">
+        NEW
+      </span>
+    )}
+
+    {/* Image and Title */}
+    <div className="flex items-center gap-5 w-full mb-4">
       {image && (
-        <img
-          src={image}
-          alt={name}
-          className="rounded w-8 h-8 object-contain"
-        />
+        <div className="w-20 h-20 flex items-center justify-center bg-gray-50 dark:bg-slate-700 rounded-2xl p-3">
+          <img
+            src={image}
+            alt={name}
+            className="max-w-full max-h-full object-contain rounded-xl"
+          />
+        </div>
       )}
-      <div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-1 tracking-tight">
-          {name}
-        </h3>
-        <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-          {description}
-        </p>
-      </div>
+      <h3 className="text-2xl font-black mb-2 group-hover:text-blue-600 dark:text-white dark:group-hover:text-blue-400 transition-colors text-left">
+        {name}
+      </h3>
     </div>
 
-    {/* Embedded YouTube Preview */}
+    {/* Description */}
+    <p className="text-gray-600 dark:text-gray-300 mt-2 group-hover:text-gray-800 dark:group-hover:text-gray-100 transition-colors text-left mb-4 text-lg leading-relaxed">
+      {description}
+    </p>
+
+    {/* YouTube Video */}
     {youtube && (
-      <div className="w-full rounded-lg overflow-hidden shadow">
-        <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
+      <div className="w-full mb-4">
+        <div
+          className="relative w-full rounded-2xl overflow-hidden shadow-lg"
+          style={{ paddingTop: "56.25%" }}
+        >
           <iframe
             src={youtube}
             title="YouTube tutorial"
@@ -51,55 +85,62 @@ const ToolCard = ({
       </div>
     )}
 
-    {/* Documentation Link */}
+    {/* Documentation */}
     {docs && (
-      <a
-        href={docs}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={(e) => e.stopPropagation()}
-        className="inline-block text-sm text-blue-600 dark:text-blue-400 relative group font-medium mt-1"
-      >
-        <span className="relative z-10">📄 View Documentation</span>
-        <span className="absolute left-0 bottom-0 w-0 h-0.5 bg-blue-600 dark:bg-blue-400 transition-all group-hover:w-full"></span>
-      </a>
+      <div className="mb-4 w-full">
+        <a
+          href={docs}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors duration-300"
+          onClick={(e) => e.stopPropagation()}
+        >
+          📚 Documentation
+        </a>
+      </div>
     )}
 
     {/* References */}
     {references.length > 0 && (
-      <div className="mt-1">
-        <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-          References:
-        </h4>
-        <div className="flex flex-wrap gap-2">
+      <div className="w-full mb-4">
+        <h4 className="font-bold text-lg mb-3 dark:text-white">References:</h4>
+        <div className="flex flex-wrap gap-4 items-start">
           {references.map((ref, i) =>
             ref.image ? (
               <a
                 key={i}
-                href={ref.url}
+                href={ref.url || "#"}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="block w-10 h-10 rounded overflow-hidden border border-gray-300 dark:border-gray-600 hover:scale-110 transition-transform"
                 title={ref.label || ""}
+                onClick={(e) => e.stopPropagation()}
+                className="block group/reference"
               >
-                <img
-                  src={ref.image}
-                  alt={ref.label || "Reference"}
-                  className="w-full h-full object-contain"
-                />
+                <div className="w-16 h-16 flex items-center justify-center border-2 border-gray-200 dark:border-slate-600 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 group-hover/reference:scale-105 bg-white dark:bg-slate-700">
+                  <img
+                    src={ref.image}
+                    alt={ref.label || "Reference"}
+                    className="max-w-full max-h-full object-contain p-2"
+                  />
+                </div>
+                {ref.label && (
+                  <div className="text-sm text-center mt-2 dark:text-gray-300 font-medium">
+                    {ref.label}
+                  </div>
+                )}
               </a>
             ) : (
-              <a
-                key={i}
-                href={ref.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="relative text-xs text-blue-600 dark:text-blue-400 font-medium underline-offset-2 hover:underline hover:text-blue-800 dark:hover:text-white transition-all"
-              >
-                {ref.label}
-              </a>
+              <div key={i} className="text-sm">
+                <a
+                  href={ref.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium transition-colors duration-300"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {ref.label}
+                </a>
+              </div>
             )
           )}
         </div>
@@ -108,19 +149,10 @@ const ToolCard = ({
 
     {/* CTA Button */}
     {link && (
-      <div className="mt-auto pt-2">
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="group relative inline-block w-full text-center bg-black dark:bg-white text-white dark:text-black px-4 py-2 text-sm rounded-lg overflow-hidden transition-all duration-300 hover:bg-gray-800 dark:hover:bg-gray-300"
-        >
-          <span className="relative z-10 font-semibold tracking-wide">
-            🚀 Go to Course
-          </span>
-          <span className="absolute inset-0 w-0 h-full bg-white dark:bg-black transition-all duration-300 group-hover:w-full group-hover:scale-105 opacity-10 rounded-lg" />
-        </a>
+      <div
+        className="mt-4 inline-block w-full text-center text-white bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 px-6 py-4 rounded-2xl font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+      >
+        Go to Course
       </div>
     )}
   </div>

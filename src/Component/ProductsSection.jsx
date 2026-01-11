@@ -1,176 +1,147 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { useNavigate } from 'react-router-dom';
-import { BookOpen, Wrench, User, ExternalLink, Award } from 'lucide-react';
+import React, { useState, forwardRef } from "react"; 
+import { motion } from "framer-motion";
+import { useInView } from "react-intersection-observer";
+import { useNavigate } from "react-router-dom";
+import { ExternalLink, Lightbulb } from "lucide-react";
+import { products } from "../../data/products";
 
-const ProductsSection = () => {
-  const { ref, inView } = useInView({ threshold: 0.1, triggerOnce: true });
+const ProductsSection = forwardRef((props, ref) => {
+  const { inView, ref: inViewRef } = useInView({
+    threshold: 0.1,
+    triggerOnce: true,
+  });
+
   const [hoveredProduct, setHoveredProduct] = useState(null);
   const navigate = useNavigate();
 
-  const products = [
-    {
-      id: 1,
-      name: 'Courses',
-      description: 'Curated CS courses with video tutorials, docs, and references.',
-      icon: BookOpen,
-      color: 'from-blue-400 to-indigo-500',
-      bgColor: 'bg-blue-50 dark:bg-blue-900/20',
-      borderColor: 'border-blue-200 dark:border-blue-800',
-      hoverColor: 'group-hover:text-blue-600 dark:group-hover:text-blue-400',
-      route: '/courses'
-    },
-    {
-      id: 2,
-      name: 'Tools',
-      description: 'Discover and use the best developer tools for productivity.',
-      icon: Wrench,
-      color: 'from-green-400 to-emerald-500',
-      bgColor: 'bg-green-50 dark:bg-green-900/20',
-      borderColor: 'border-green-200 dark:border-green-800',
-      hoverColor: 'group-hover:text-green-600 dark:group-hover:text-green-400',
-      route: '/tools'
-    },
-    {
-      id: 3,
-      name: 'SnapFolio',
-      description: 'Generate your developer portfolio instantly. Try SnapFolio now!',
-      icon: User,
-      color: 'from-purple-400 to-pink-500',
-      bgColor: 'bg-purple-50 dark:bg-purple-900/20',
-      borderColor: 'border-purple-200 dark:border-purple-800',
-      hoverColor: 'group-hover:text-purple-600 dark:group-hover:text-purple-400',
-      route: 'https://snapfolio.vercel.app',
-      external: true
-    },
-    {
-      id: 4,
-      name: 'Certificates',
-      description: 'Browse top courses from leading platforms and earn certificates to showcase your skills.',
-      icon: Award,
-      color: 'from-yellow-400 to-orange-500',
-      bgColor: 'bg-orange-50 dark:bg-orange-900/20',
-      borderColor: 'border-orange-200 dark:border-orange-800',
-      hoverColor: 'group-hover:text-orange-600 dark:group-hover:text-orange-400',
-      route: '/free-certificates'
+  // merge both refs (scrollRef + inViewRef)
+  const setRefs = (el) => {
+    if (ref) {
+      ref.current = el; // assign scroll ref
     }
-
-  ];
+    inViewRef(el); // assign inView ref
+  };
 
   const handleProductClick = (product) => {
     if (product.external) {
-      window.open(product.route, '_blank');
+      window.open(product.route, "_blank");
     } else {
       navigate(product.route);
     }
   };
 
+  // Add the new "Project Ideas" card dynamically
+  const updatedProducts = [
+    ...products,
+    {
+      id: "project-ideas",
+      name: "Project Ideas",
+      description:
+        "Browse curated project ideas for beginner, intermediate, and advanced developers.",
+      icon: Lightbulb,
+      route: "/project-idea",
+      color: "bg-yellow-500",
+      borderColor: "border-yellow-200",
+      bgColor: "bg-yellow-50 dark:bg-yellow-900/10",
+      hoverColor: "group-hover:text-yellow-600",
+      external: false,
+    },
+  ];
+
+  // ✅ Only ONE return here
   return (
-    <section className="py-20 bg-white dark:bg-gray-900" ref={ref}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-24 bg-white dark:bg-slate-900" ref={setRefs}>
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+        {/* Heading */}
         <motion.div
-          className="text-center mb-16"
+          className="text-center mb-20"
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8 }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+          <h2 className="text-5xl md:text-6xl font-black text-gray-900 dark:text-white mb-8">
             Explore Our Products
           </h2>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-            Discover our comprehensive suite of products designed to accelerate your development journey and enhance your skills.
+          <p className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 max-w-4xl mx-auto font-light leading-relaxed">
+            Discover our comprehensive suite of products designed to accelerate
+            your development journey and enhance your skills.
           </p>
         </motion.div>
 
-        {/* Products Grid */}
+        {/* Product cards */}
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl mx-auto"
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.2 }}
         >
-          {products.map((product, index) => {
-            const Icon = product.icon;
-            return (
-              <motion.div
-                key={product.id}
-                className={`group relative overflow-hidden rounded-2xl p-8 cursor-pointer border-2 ${product.borderColor} ${product.bgColor} hover:shadow-2xl transition-all duration-200`}
-                initial={{ opacity: 0, y: 30 }}
-                animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.3 + index * 0.1 }}
-                whileHover={{ 
-                  y: -8, 
-                  scale: 1.03,
-                  transition: { duration: 0.2, ease: "easeOut" }
-                }}
-                whileTap={{ scale: 0.98 }}
-                onHoverStart={() => setHoveredProduct(product.id)}
-                onHoverEnd={() => setHoveredProduct(null)}
-                onClick={() => handleProductClick(product)}
-              >
-                {/* Icon */}
-                <div className="flex justify-center mb-6">
-                  <div className={`p-4 rounded-2xl bg-gradient-to-br ${product.color}`}>
-                    <Icon className="w-12 h-12 text-white" />
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="text-center">
-                  <h3 className={`text-2xl font-bold text-gray-900 dark:text-white mb-4 transition-colors duration-200 ${product.hoverColor}`}>
-                    {product.name}
-                  </h3>
-                  
-                  <p className="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
-                    {product.description}
-                  </p>
-
-                  {/* Call to Action Button */}
-                  <motion.button
-                    className={`inline-flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all duration-200 bg-gradient-to-r ${product.color} text-white hover:shadow-lg`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <span>Explore Now</span>
-                    <ExternalLink className="w-4 h-4" />
-                  </motion.button>
-                </div>
-
-                {/* Animated border glow */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {updatedProducts.map((product, index) => {
+              const Icon = product.icon;
+              return (
                 <motion.div
-                  className={`absolute inset-0 rounded-2xl bg-gradient-to-r ${product.color} opacity-20`}
-                  initial={false}
-                  animate={{
-                    opacity: hoveredProduct === product.id ? 0.3 : 0,
-                    scale: hoveredProduct === product.id ? 1.02 : 1,
+                  key={product.id}
+                  className={`group relative overflow-hidden rounded-2xl p-8 cursor-pointer border-2 ${product.borderColor} ${product.bgColor} hover:shadow-xl transition-all duration-300 card-hover bg-white dark:bg-slate-800`}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={inView ? { opacity: 1, y: 0 } : {}}
+                  transition={{
+                    duration: 0.6,
+                    delay: 0.3 + index * 0.1,
                   }}
-                  transition={{ duration: 0.2 }}
-                />
+                  whileHover={{
+                    y: -8,
+                    scale: 1.02,
+                    transition: { duration: 0.3, ease: "easeOut" },
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                  onHoverStart={() => setHoveredProduct(product.id)}
+                  onHoverEnd={() => setHoveredProduct(null)}
+                  onClick={() => handleProductClick(product)}
+                >
+                  {/* Icon */}
+                  <div className="flex justify-center mb-8">
+                    <div className={`p-6 rounded-2xl ${product.color} shadow-lg`}>
+                      <Icon className="w-12 h-12 text-white" />
+                    </div>
+                  </div>
 
-                {/* Background pattern */}
-                <div className="absolute top-0 right-0 w-32 h-32 opacity-5">
-                  <div className={`w-full h-full bg-gradient-to-br ${product.color} rounded-full transform translate-x-8 -translate-y-8`} />
-                </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+                  {/* Content */}
+                  <div className="text-center">
+                    <h3
+                      className={`text-2xl font-black text-gray-900 dark:text-white mb-6 transition-colors duration-300 ${product.hoverColor}`}
+                    >
+                      {product.name}
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed text-lg">
+                      {product.description}
+                    </p>
 
-        {/* Additional Info Section */}
-        <motion.div
-          className="text-center mt-16"
-          initial={{ opacity: 0, y: 30 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8, delay: 0.6 }}
-        >
-          <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
-            Ready to get started? Choose the product that fits your needs.
-          </p>
+                    <motion.button
+                      className={`inline-flex items-center space-x-3 px-6 py-3 rounded-xl font-semibold text-lg transition-all duration-300 ${product.color} text-white hover:shadow-lg shadow-md`}
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                    >
+                      <span>Explore Now</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </motion.button>
+                  </div>
+
+                  {/* Hover overlay */}
+                  <motion.div
+                    className={`absolute inset-0 rounded-2xl ${product.color} opacity-0`}
+                    initial={false}
+                    animate={{
+                      opacity: hoveredProduct === product.id ? 0.05 : 0,
+                    }}
+                    transition={{ duration: 0.3 }}
+                  />
+                </motion.div>
+              );
+            })}
+          </div>
         </motion.div>
       </div>
     </section>
   );
-};
+});
 
 export default ProductsSection;
